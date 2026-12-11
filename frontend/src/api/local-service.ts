@@ -133,7 +133,7 @@ export interface CrossModuleReport {
 }
 
 export function generateCrossModuleReport(): CrossModuleReport {
-  const data = allRows()
+  const data = allRows() as Record<string, EntryRow[]>
   const summaries = [...MODULE_BY_KEY.values()].map((meta) => {
     const entries = data[meta.key] ?? []
     return {
@@ -178,7 +178,7 @@ export interface FullExportData {
 }
 
 export function exportAllJson(): FullExportData {
-  const data = allRows()
+  const data = allRows() as Record<string, EntryRow[]>
   return {
     exportVersion: 1,
     exportedAt: new Date().toISOString(),
@@ -260,7 +260,7 @@ export function importFromJson(jsonStr: string): ImportResult {
       return result
     }
     const modules = (parsed.modules ?? parsed) as Record<string, unknown>
-    const existingData = allRows()
+    const existingData = allRows() as Record<string, EntryRow[]>
 
     for (const [key, rows] of Object.entries(modules)) {
       const validationErrors = validateImportModule(key, rows as unknown[])
@@ -329,7 +329,7 @@ export function batchResetAll(): void {
 // ========== 增强导出 ==========
 
 export function downloadCrossModuleCsv(): void {
-  const data = allRows()
+  const data = allRows() as Record<string, EntryRow[]>
   const header = ['模块', 'ID', '状态', '待处理', '异常']
   const lines = [header.map(csvCell).join(',')]
   for (const [key, rows] of Object.entries(data)) {
@@ -371,7 +371,7 @@ export interface PageLoadAggregation {
 }
 
 export function aggregateByPagePath(): PageLoadAggregation[] {
-  const data = allRows()
+  const data = allRows() as Record<string, EntryRow[]>
   const map = new Map<string, {
     timelineCount: number; dnsCount: number; tcpCount: number; sslCount: number
     ttfbSum: number; ttfbCount: number; fcpSum: number; fcpCount: number
@@ -434,7 +434,7 @@ export function aggregateByPagePath(): PageLoadAggregation[] {
 }
 
 export function loadOverview(): OverviewResult {
-  const rows = allRows()
+  const rows = allRows() as Record<string, EntryRow[]>
   const modules = [...MODULE_BY_KEY.values()].map((meta) => {
     const entries = rows[meta.key] ?? []
     return {

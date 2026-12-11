@@ -1,8 +1,10 @@
+import type { ClaimRequest, ReleaseLicense } from '@/domain/approval'
 import type { EntryRow } from './types'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
-// 每个模块3-5条有意义的示例数据，数据之间有关联关系
-export const SEED_ROWS: Record<string, EntryRow[]> = {
+// 每个模块3-5条有意义的示例数据，数据之间有关联关系。
+// 末尾两个键是发布审批的许可与领取申请，形状与业务模块记录不同，单独放宽类型。
+export const SEED_ROWS: Record<string, EntryRow[] | ReleaseLicense[] | ClaimRequest[]> = {
   "timeline": [
     {
       "id": 1, "status": "已确认", "pending": false, "abnormal": false,
@@ -369,6 +371,16 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "页面路径": "/search", "采样次数": "60", "中位耗时": "1800",
       "登记编号": "SUMM-0004", "负责人": "陈晓", "生效版本": "v2.4.0", "附注": "搜索页性能最佳"
     },
+    {
+      "id": 5, "status": "已确认", "pending": false, "abnormal": false,
+      "页面路径": "/campaign/launch", "采样次数": "120", "中位耗时": "3400",
+      "登记编号": "SUMM-0005", "负责人": "王鹏", "生效版本": "show-A", "附注": "活动页首次浏览器采样，已单独获批"
+    },
+    {
+      "id": 6, "status": "待确认", "pending": true, "abnormal": false,
+      "页面路径": "/campaign/launch", "采样次数": "120", "中位耗时": "2600",
+      "登记编号": "SUMM-0006", "负责人": "王鹏", "生效版本": "show-B", "附注": "同路径更快的复测，尚未独立获批"
+    },
   ],
   "threshold": [
     {
@@ -412,6 +424,80 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "id": 4, "status": "草稿", "pending": true, "abnormal": false,
       "报告格式": "Excel", "覆盖日期": "2026-09-03", "生成时刻": "2026-09-03T14:00:00",
       "登记编号": "EXPO-0004", "负责人": "陈晓", "生效版本": "v2.4.0", "附注": "季度报告草稿"
+    },
+  ],
+  "release-licenses": [
+    {
+      "id": 1,
+      "licenseNo": "LIC-0001",
+      "pagePath": "/campaign/launch",
+      "summaryId": 5,
+      "registrationNo": "SUMM-0005",
+      "showVersion": "show-A",
+      "status": "有效",
+      "approvedAt": "2026-12-08T10:00:00",
+      "approvedBy": "周岚",
+      "revokedAt": "",
+      "revokedBy": "",
+      "note": "按原次导航批准 show-A，同路径 show-B 不被本许可覆盖",
+    },
+    {
+      "id": 2,
+      "licenseNo": "LIC-0002",
+      "pagePath": "/dashboard",
+      "summaryId": 1,
+      "registrationNo": "SUMM-0001",
+      "showVersion": "v2.3.1",
+      "status": "已撤回",
+      "approvedAt": "2026-12-01T09:20:00",
+      "approvedBy": "周岚",
+      "revokedAt": "2026-12-05T16:40:00",
+      "revokedBy": "周岚",
+      "note": "对照场景：批准后撤回，历史领取记录仍需可核查",
+    },
+  ],
+  "release-claims": [
+    {
+      "id": 1,
+      "claimNo": "CLM-0001",
+      "pagePath": "/campaign/launch",
+      "releaseRound": "2026年12月发布",
+      "requestedAt": "2026-12-10T09:00:00",
+      "claimant": "发布人陈昊",
+      "status": "等候中",
+      "licenseId": null,
+      "summaryId": null,
+      "fulfilledAt": "",
+      "note": "只按页面路径申请，未预选 show-A / show-B",
+      "snapshot": null,
+    },
+    {
+      "id": 2,
+      "claimNo": "CLM-0002",
+      "pagePath": "/dashboard",
+      "releaseRound": "2026年11月发布",
+      "requestedAt": "2026-12-02T11:00:00",
+      "claimant": "发布人陈昊",
+      "status": "已领取",
+      "licenseId": 2,
+      "summaryId": 1,
+      "fulfilledAt": "2026-12-02T15:30:00",
+      "note": "许可撤回前合法领取的历史摘要",
+      "snapshot": {
+        "licenseNo": "LIC-0002",
+        "licenseId": 2,
+        "licenseStatusAtFulfillment": "有效",
+        "summary": {
+          "id": 1,
+          "页面路径": "/dashboard",
+          "采样次数": "150",
+          "中位耗时": "3100",
+          "登记编号": "SUMM-0001",
+          "生效版本": "v2.3.1",
+          "负责人": "王鹏",
+          "附注": "仪表盘聚合150次采样",
+        },
+      },
     },
   ],
 }

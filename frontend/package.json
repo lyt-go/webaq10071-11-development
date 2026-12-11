@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "verify:approval": "esbuild scripts/verify-approval.ts --bundle --platform=node --format=esm --alias:@=./src --outfile=node_modules/.cache/verify-approval.mjs && node node_modules/.cache/verify-approval.mjs",
+    "verify:seed": "esbuild scripts/verify-seed.ts --bundle --platform=node --format=esm --alias:@=./src --outfile=node_modules/.cache/verify-seed.mjs && node node_modules/.cache/verify-seed.mjs",
+    "verify:store": "esbuild scripts/verify-store.ts --bundle --platform=node --format=esm --alias:@=./src --outfile=node_modules/.cache/verify-store.mjs && node node_modules/.cache/verify-store.mjs",
+    "verify": "npm run verify:approval && npm run verify:seed && npm run verify:store"
   },
   "dependencies": {
     "vue": "^3.4.21",

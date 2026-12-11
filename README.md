@@ -61,12 +61,37 @@ npm run build
 | 阈值监控 | `threshold` | 阈值监控 | 指标名称、预设阈值、达标判定 |
 | 导出报告 | `export` | 导出报告 | 报告格式、覆盖日期、生成时刻 |
 
+另有两个独立于上述清单模块的发布审批页面（数据各自持久化在单独的 localStorage 键里）：
+
+| 页面 | 路由 | 业务对象 | 说明 |
+| --- | --- | --- | --- |
+| 导航采样审批 | `/navigation-approval` | 发布许可（`release-licenses`） | 按「原次导航」逐次批准页面性能摘要；同一路径多次导航各持独立许可，撤回一笔不影响另一笔 |
+| 公开报告与领取 | `/release-claim` | 领取申请（`release-claims`） | 按页面路径申请、不预选导航；领取时从同路径当前有效许可中选定一笔，下载内容与许可回执逐项核对 |
+
+### 发布审批规则
+
+- 许可与单次导航采样（聚合分析记录）一一绑定：同一路径的 show-A、show-B 是两笔互不覆盖的批准，
+  没有「按路径整体批准」的功能。
+- 领取申请只登记页面路径与本轮发布标识，等候期间不绑定任何导航；领取弹窗列出该路径当前全部有效许可，
+  两笔批准同时可用时任选其一，未选的许可仍保留在原批准中可回查。
+- 公开报告只收录持有效许可的导航；未批准或许可已撤回的测量单列，公开页面与正式下载都不会把它当作已批准结果。
+- 领取时把许可回执与原次采样快照钉在申请上。正式下载先做核验：内容与回执一致、领取当时许可有效、
+  下载中未批准导航数为零才放行；许可事后撤回时，已合法领取的历史摘要仍可核查当时的批准与原次采样，
+  且重新打开下载不会关联到其它导航。
+
 ## 约定
 
 - 所有模块共享 `frontend/src/views/WorkbenchView.vue|tsx`，读写统一走
   `frontend/src/api/local-service.ts`。
+- 发布审批的纯领域规则在 `frontend/src/domain/approval.ts`，存储与下载在
+  `frontend/src/api/approval-service.ts`，两个页面是 `NavigationApprovalView.vue` 与
+  `ReleaseClaimView.vue`。
 - 字段、状态、动作与流转目标集中在 `frontend/src/data/modules.ts`；示例数据在
   `frontend/src/data/seed.ts`。
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
-- 想回到初始数据：清掉浏览器里 `load-timeline:entries` 这一项，或调用 `resetModule(模块)`。
+- 想回到初始数据：清掉浏览器里 `load-timeline:entries` 这一项，或调用 `resetModule(模块)`；
+  发布审批另有 `load-timeline:release-licenses` 与 `load-timeline:release-claims` 两个键，
+  侧栏「重置全部数据」会一并清除。
+- 发布审批规则可脱离浏览器核验：`cd frontend && npm run verify`
+  （领域规则 34 项、种子一致性 8 项、存储层集成 24 项）。

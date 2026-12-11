@@ -26,6 +26,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { downloadAllJson, downloadCrossModuleCsv, batchResetAll, generateCrossModuleReport } from '@/api/local-service'
+import { removeReleaseStorage } from '@/api/approval-service'
 
 const reportSummary = ref('')
 
@@ -55,6 +56,7 @@ function downloadCrossModule() {
 function resetAll() {
   if (confirm('确定要重置全部模块数据为初始示例吗？当前修改将丢失！')) {
     batchResetAll()
+    removeReleaseStorage()
     location.reload()
   }
 }
@@ -79,5 +81,7 @@ const navItems = [
   { label: "聚合分析", path: "/summary" },
   { label: "阈值监控", path: "/threshold" },
   { label: "导出报告", path: "/export" },
+  { label: "导航采样审批", path: "/navigation-approval" },
+  { label: "公开报告与领取", path: "/release-claim" },
 ]
 </script>
